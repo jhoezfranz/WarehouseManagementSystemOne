@@ -1,0 +1,43 @@
+# Build outputs
+bin/
+obj/
+out/
+
+# IDE
+.vs/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# Logs
+*.log
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# Local secrets / user-specific
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build server
+_ReSharper*/
+*.dotCover
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+# Temporary files
+*.tmp
+*.temp
