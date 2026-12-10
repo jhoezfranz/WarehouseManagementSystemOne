@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/WarehouseManagementSystemOne.Api/WarehouseManagementSystemOne.Api.csproj" />
     <Project Path="src/WarehouseManagementSystemOne.Web/WarehouseManagementSystemOne.Web.csproj" />
   </Folder>
 </Solution>

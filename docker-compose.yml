@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:17-alpine
+    container_name: warehouse-postgres
+    environment:
+      POSTGRES_DB: WarehouseManagement
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d WarehouseManagement"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - warehouse-network
+    restart: unless-stopped
+
+  # API Service
+  api:
+    build:
+      context: .
+      dockerfile: src/WarehouseManagementSystemOne.Api/Dockerfile
+    container_name: warehouse-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=WarehouseManagement;Username=postgres;Password=postgres"
+    ports:
+      - "5001:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - warehouse-network
+    restart: unless-stopped
+
+  # Web (Blazor) Service
+  web:
+    build:
+      context: .
+      dockerfile: src/WarehouseManagementSystemOne.Web/Dockerfile
+    container_name: warehouse-web
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      # API URL for Blazor to call backend
+      ApiSettings__BaseUrl: "http://api:8080"
+    ports:
+      - "5000:8080"
+    depends_on:
+      - api
+    networks:
+      - warehouse-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  warehouse-network:
+    driver: bridge
