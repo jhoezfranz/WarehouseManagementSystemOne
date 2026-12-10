@@ -1,0 +1,6 @@
+@WarehouseManagementSystemOne.Api_HostAddress = http://localhost:5169
+
+GET {{WarehouseManagementSystemOne.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
