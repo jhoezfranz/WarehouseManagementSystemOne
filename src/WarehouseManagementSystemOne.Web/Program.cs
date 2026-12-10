@@ -1,10 +1,14 @@
 using WarehouseManagementSystemOne.Web.Components;
+using Radzen;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Add Radzen services
+builder.Services.AddRadzenComponents();
 
 // Add health checks
 builder.Services.AddHealthChecks();

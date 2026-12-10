@@ -1,0 +1,130 @@
+@page "/products"
+@inject HttpClient Http
+@inject NotificationService NotificationService
+@inject DialogService DialogService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Products</PageTitle>
+
+<RadzenCard Style="margin-bottom: 20px;">
+    <div class="row align-items-center mb-3">
+        <div class="col">
+            <h3>Products</h3>
+        </div>
+        <div class="col-auto">
+            <RadzenButton Text="Add Product" Click="@OnAddProduct" Icon="add" Style="width: 150px;" />
+        </div>
+    </div>
+
+    <RadzenDataGrid @ref="grid"
+                    Data="@products"
+                    TItem="ProductDto"
+                    AllowPaging="true"
+                    PageSize="10"
+                    AllowSorting="true"
+                    AllowFiltering="true"
+                    FilterMode="FilterMode.Simple"
+                    ShowPagingSummary="true"
+                    ShowPager="true"
+                    PagerPosition="PagerPosition.Bottom"
+                    PageSizes="new int[] { 10, 20, 50 }"
+                    RowRender="@OnRowRender">
+        <Columns>
+            <RadzenDataGridColumn TItem="ProductDto" Property="Sku" Title="SKU" Width="120px" />
+            <RadzenDataGridColumn TItem="ProductDto" Property="Name" Title="Name" Width="250px" />
+            <RadzenDataGridColumn TItem="ProductDto" Property="CategoryName" Title="Category" Width="150px" />
+            <RadzenDataGridColumn TItem="ProductDto" Property="UnitPrice" Title="Price" Width="100px">
+                <Template Context="product">
+                    <span>@product.UnitPrice.ToString("C")</span>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="ProductDto" Property="QuantityOnHand" Title="Stock" Width="100px" />
+            <RadzenDataGridColumn TItem="ProductDto" Property="IsActive" Title="Status" Width="100px">
+                <Template Context="product">
+                    <RadzenBadge Text="@(product.IsActive ? "Active" : "Inactive")" Style="@(product.IsActive ? "background-color: #4caf50;" : "background-color: #f44336;")" />
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="ProductDto" Title="Actions" Width="120px" Frozen="true" Filterable="false" Sortable="false" TextAlign="TextAlign.Center">
+                <Template Context="product">
+                    <RadzenButton ButtonStyle="ButtonStyle.Light" Icon="edit" Click="@(args => OnEditProduct(product))" Size="ButtonSize.Small" />
+                    <RadzenButton ButtonStyle="ButtonStyle.Light" Icon="delete" Click="@(args => OnDeleteProduct(product))" Size="ButtonSize.Small" Style="background-color: #f44336; color: white;" />
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+</RadzenCard>
+
+@code {
+    RadzenDataGrid<ProductDto>? grid;
+    List<ProductDto> products = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    async Task LoadProducts()
+    {
+        try
+        {
+            // TODO: Replace with actual API call
+            // products = await Http.GetFromJsonAsync<List<ProductDto>>("api/products") ?? new();
+            
+            // Mock data for demo
+            products = new List<ProductDto>
+            {
+                new ProductDto { Id = Guid.NewGuid(), Sku = "SKU-001", Name = "Wireless Mouse", CategoryName = "Electronics", UnitPrice = 29.99m, QuantityOnHand = 150, IsActive = true },
+                new ProductDto { Id = Guid.NewGuid(), Sku = "SKU-002", Name = "Mechanical Keyboard", CategoryName = "Electronics", UnitPrice = 89.99m, QuantityOnHand = 75, IsActive = true },
+                new ProductDto { Id = Guid.NewGuid(), Sku = "SKU-003", Name = "USB-C Hub", CategoryName = "Accessories", UnitPrice = 39.99m, QuantityOnHand = 200, IsActive = true },
+                new ProductDto { Id = Guid.NewGuid(), Sku = "SKU-004", Name = "Monitor 27\"", CategoryName = "Displays", UnitPrice = 349.99m, QuantityOnHand = 25, IsActive = true },
+                new ProductDto { Id = Guid.NewGuid(), Sku = "SKU-005", Name = "Laptop Stand", CategoryName = "Accessories", UnitPrice = 49.99m, QuantityOnHand = 60, IsActive = false },
+            };
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Error", $"Failed to load products: {ex.Message}");
+        }
+    }
+
+    void OnRowRender(RowRenderEventArgs<ProductDto> args)
+    {
+        if (!args.Data.IsActive)
+        {
+            args.Attributes["style"] = "opacity: 0.6; background-color: #fff3e0;";
+        }
+    }
+
+    void OnAddProduct()
+    {
+        NotificationService.Notify(NotificationSeverity.Info, "Add Product", "Navigate to add product page");
+        // NavigationManager.NavigateTo("/products/add");
+    }
+
+    void OnEditProduct(ProductDto product)
+    {
+        NotificationService.Notify(NotificationSeverity.Info, "Edit Product", $"Editing {product.Name}");
+        // NavigationManager.NavigateTo($"/products/edit/{product.Id}");
+    }
+
+    async Task OnDeleteProduct(ProductDto product)
+    {
+        var confirmed = await DialogService.Confirm($"Are you sure you want to delete {product.Name}?", "Confirm Delete");
+        if (confirmed == true)
+        {
+            NotificationService.Notify(NotificationSeverity.Success, "Deleted", $"{product.Name} has been deleted");
+            // await Http.DeleteAsync($"api/products/{product.Id}");
+            // await LoadProducts();
+        }
+    }
+
+    public class ProductDto
+    {
+        public Guid Id { get; set; }
+        public string Sku { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string CategoryName { get; set; } = string.Empty;
+        public decimal UnitPrice { get; set; }
+        public int QuantityOnHand { get; set; }
+        public bool IsActive { get; set; }
+    }
+}

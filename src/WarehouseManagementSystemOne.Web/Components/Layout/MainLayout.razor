@@ -1,20 +1,33 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+<RadzenLayout>
+    <RadzenHeader>
+        <div class="d-flex align-items-center justify-content-between p-3">
+            <div class="d-flex align-items-center gap-3">
+                <RadzenIcon Icon="warehouse" Style="font-size: 2rem; color: #1976d2;" />
+                <span class="fw-bold fs-4">Warehouse Management System</span>
+            </div>
+            <RadzenProfileMenu Avatar="user_circle" Style="width: 200px;">
+                <RadzenProfileMenuItem Text="Profile" Icon="person" Path="profile" />
+                <RadzenProfileMenuItem Text="Settings" Icon="settings" Path="settings" />
+                <RadzenProfileMenuItem Text="Logout" Icon="logout" Path="logout" IconColor="red" />
+            </RadzenProfileMenu>
         </div>
-
-        <article class="content px-4">
+    </RadzenHeader>
+    <RadzenBody>
+        <RadzenSidebar>
+            <NavMenu />
+        </RadzenSidebar>
+        <div class="main-content p-4">
             @Body
-        </article>
-    </main>
-</div>
+        </div>
+    </RadzenBody>
+    <RadzenFooter>
+        <div class="text-center text-muted small py-2">
+            &copy; 2025 Warehouse Management System One. All rights reserved.
+        </div>
+    </RadzenFooter>
+</RadzenLayout>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

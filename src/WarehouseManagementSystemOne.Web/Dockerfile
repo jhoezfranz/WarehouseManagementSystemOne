@@ -15,7 +15,7 @@ COPY src/ src/
 
 # Build and publish
 WORKDIR /src/src/WarehouseManagementSystemOne.Web
-RUN dotnet publish -c Release -o /app/publish --no-restore
+RUN dotnet publish -c Release -o /app/publish
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview AS runtime
