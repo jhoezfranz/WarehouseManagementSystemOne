@@ -1,7 +1,135 @@
-﻿@page "/"
+@page "/"
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager NavigationManager
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Dashboard</PageTitle>
 
-<h1>Hello, world!</h1>
+<RadzenCard Style="margin-bottom: 20px;">
+    <h3>Dashboard</h3>
+    <p class="text-muted">Welcome back, <strong>@userName</strong>! Here's an overview of your warehouse.</p>
+</RadzenCard>
 
-Welcome to your new app.
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <RadzenCard Style="height: 100%;">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 me-3">
+                    <RadzenIcon Icon="inventory_2" Size="1.5rem" />
+                </div>
+                <div>
+                    <div class="text-muted small">Total Products</div>
+                    <div class="fw-bold fs-3">1,234</div>
+                </div>
+            </div>
+        </RadzenCard>
+    </div>
+    <div class="col-md-3">
+        <RadzenCard Style="height: 100%;">
+            <div class="d-flex align-items-center">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 me-3">
+                    <RadzenIcon Icon="storage" Size="1.5rem" />
+                </div>
+                <div>
+                    <div class="text-muted small">Stock Value</div>
+                    <div class="fw-bold fs-3">$125,430</div>
+                </div>
+            </div>
+        </RadzenCard>
+    </div>
+    <div class="col-md-3">
+        <RadzenCard Style="height: 100%;">
+            <div class="d-flex align-items-center">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 me-3">
+                    <RadzenIcon Icon="local_shipping" Size="1.5rem" />
+                </div>
+                <div>
+                    <div class="text-muted small">Pending Receipts</div>
+                    <div class="fw-bold fs-3">12</div>
+                </div>
+            </div>
+        </RadzenCard>
+    </div>
+    <div class="col-md-3">
+        <RadzenCard Style="height: 100%;">
+            <div class="d-flex align-items-center">
+                <div class="bg-info bg-opacity-10 text-info rounded-circle p-3 me-3">
+                    <RadzenIcon Icon="send" Size="1.5rem" />
+                </div>
+                <div>
+                    <div class="text-muted small">Open Shipments</div>
+                    <div class="fw-bold fs-3">8</div>
+                </div>
+            </div>
+        </RadzenCard>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <RadzenCard>
+            <h5 class="mb-3">Quick Actions</h5>
+            <div class="d-grid gap-2">
+                <RadzenButton Text="Add New Product" Icon="add" Style="width: 100%; justify-content: flex-start;" Click="@(() => NavigationManager.NavigateTo("/products"))" />
+                <RadzenButton Text="Create Purchase Order" Icon="local_shipping" ButtonStyle="ButtonStyle.Secondary" Style="width: 100%; justify-content: flex-start;" />
+                <RadzenButton Text="New Shipment" Icon="send" ButtonStyle="ButtonStyle.Secondary" Style="width: 100%; justify-content: flex-start;" />
+                <RadzenButton Text="Stock Transfer" Icon="swap_horiz" ButtonStyle="ButtonStyle.Secondary" Style="width: 100%; justify-content: flex-start;" />
+            </div>
+        </RadzenCard>
+    </div>
+    <div class="col-md-6">
+        <RadzenCard>
+            <h5 class="mb-3">Low Stock Alerts</h5>
+            <RadzenDataGrid Data="@lowStockItems" TItem="LowStockItem" ShowPaging="false" ShowHeader="true">
+                <Columns>
+                    <RadzenDataGridColumn TItem="LowStockItem" Property="ProductName" Title="Product" />
+                    <RadzenDataGridColumn TItem="LowStockItem" Property="CurrentStock" Title="Current" Width="80px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LowStockItem" Property="ReorderLevel" Title="Min Level" Width="80px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LowStockItem" Property="Status" Title="Status" Width="100px">
+                        <Template Context="item">
+                            <RadzenBadge Text="@item.Status" Style="@(item.Status == "Critical" ? "background-color: #f44336;" : "background-color: #ff9800;")" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenCard>
+    </div>
+</div>
+
+@code {
+    string userName = "User";
+
+    List<LowStockItem> lowStockItems = new()
+    {
+        new LowStockItem { ProductName = "Wireless Mouse", CurrentStock = 5, ReorderLevel = 10, Status = "Critical" },
+        new LowStockItem { ProductName = "USB-C Cable", CurrentStock = 12, ReorderLevel = 20, Status = "Low" },
+        new LowStockItem { ProductName = "HDMI Adapter", CurrentStock = 8, ReorderLevel = 15, Status = "Critical" },
+        new LowStockItem { ProductName = "Laptop Stand", CurrentStock = 18, ReorderLevel = 25, Status = "Low" },
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        
+        var firstName = user.FindFirst("firstName")?.Value;
+        var lastName = user.FindFirst("lastName")?.Value;
+        var email = user.FindFirst(ClaimTypes.Email)?.Value;
+        
+        if (!string.IsNullOrEmpty(firstName) || !string.IsNullOrEmpty(lastName))
+        {
+            userName = $"{firstName} {lastName}".Trim();
+        }
+        else if (!string.IsNullOrEmpty(email))
+        {
+            userName = email.Split('@')[0];
+        }
+    }
+
+    public class LowStockItem
+    {
+        public string ProductName { get; set; } = string.Empty;
+        public int CurrentStock { get; set; }
+        public int ReorderLevel { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+}

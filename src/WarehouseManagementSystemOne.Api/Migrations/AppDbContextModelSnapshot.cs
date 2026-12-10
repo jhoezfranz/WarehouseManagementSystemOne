@@ -257,7 +257,7 @@ namespace WarehouseManagementSystemOne.Api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshToken");
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("WarehouseManagementSystemOne.Api.Data.Entities.Role", b =>
@@ -504,7 +504,7 @@ namespace WarehouseManagementSystemOne.Api.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("UserRole");
+                    b.ToTable("UserRoles");
                 });
 
             modelBuilder.Entity("WarehouseManagementSystemOne.Api.Data.Entities.WarehouseLocation", b =>

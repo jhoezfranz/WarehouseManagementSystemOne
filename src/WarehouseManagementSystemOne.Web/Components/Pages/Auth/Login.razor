@@ -1,0 +1,85 @@
+@page "/login"
+@inject AuthStateProvider AuthProvider
+@inject NavigationManager NavigationManager
+@inject NotificationService NotificationService
+
+<PageTitle>Sign In</PageTitle>
+
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="card shadow-lg" style="width: 100%; max-width: 420px; border: none; border-radius: 16px;">
+        <div class="card-body p-5">
+            <!-- Logo -->
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-3" style="width: 80px; height: 80px;">
+                    <RadzenIcon Icon="warehouse" Size="2.5rem" />
+                </div>
+                <h2 class="fw-bold text-dark">Warehouse Management</h2>
+                <p class="text-muted">Sign in to your account</p>
+            </div>
+
+            <!-- Login Form -->
+            <RadzenTemplateForm TItem="LoginModel" Data="@model" Submit="@OnSubmit" class="needs-validation">
+                <div class="mb-3">
+                    <label for="email" class="form-label fw-medium">Email Address</label>
+                    <RadzenTextBox @bind-Value="@model.Email" Name="email" Placeholder="Enter your email" Style="width: 100%;" />
+                    <RadzenRequiredValidator Component="email" Text="Email is required" Style="display: block; margin-top: 0.25rem;" />
+                    <RadzenRegexValidator Component="email" Pattern="@("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")" Text="Invalid email format" Style="display: block; margin-top: 0.25rem;" />
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <label for="password" class="form-label fw-medium mb-0">Password</label>
+                        <a href="/forgot-password" class="text-decoration-none small">Forgot password?</a>
+                    </div>
+                    <RadzenTextBox @bind-Value="@model.Password" Name="password" Type="password" Placeholder="Enter your password" Style="width: 100%;" />
+                    <RadzenRequiredValidator Component="password" Text="Password is required" Style="display: block; margin-top: 0.25rem;" />
+                </div>
+
+                <div class="mb-4 d-flex align-items-center">
+                    <RadzenCheckBox @bind-Value="@model.RememberMe" Name="rememberMe" />
+                    <label for="rememberMe" class="form-check-label ms-2 mb-0">Remember me</label>
+                </div>
+
+                <RadzenButton ButtonType="ButtonType.Submit" Text="Sign In" Icon="login" Style="width: 100%; height: 48px; font-size: 1rem;" Loading="@isLoading" />
+            </RadzenTemplateForm>
+
+            <div class="text-center mt-4">
+                <p class="text-muted mb-0">
+                    Don't have an account? 
+                    <a href="/register" class="fw-medium text-decoration-none">Create one</a>
+                </p>
+            </div>
+
+            <!-- Demo credentials -->
+            <div class="mt-4 p-3 bg-light rounded" style="font-size: 0.85rem;">
+                <strong>Demo Credentials:</strong><br />
+                <code>admin@warehouse.com</code> / <code>Admin123!</code><br />
+                <code>user@warehouse.com</code> / <code>User123!</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    LoginModel model = new();
+    bool isLoading = false;
+
+    async Task OnSubmit(LoginModel model)
+    {
+        isLoading = true;
+        
+        var result = await AuthProvider.LoginAsync(model);
+        
+        if (result.Success)
+        {
+            NotificationService.Notify(NotificationSeverity.Success, "Welcome!", "You have been signed in successfully.");
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Sign In Failed", result.Error ?? "Invalid email or password.");
+        }
+        
+        isLoading = false;
+    }
+}
