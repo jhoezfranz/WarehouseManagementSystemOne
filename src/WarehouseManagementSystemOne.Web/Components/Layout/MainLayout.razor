@@ -3,46 +3,32 @@
 @inject NavigationManager NavigationManager
 
 <RadzenLayout>
-    <AuthorizeView>
-        <Authorized>
-            <RadzenHeader>
-                <div class="d-flex align-items-center justify-content-between p-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <RadzenIcon Icon="warehouse" Style="font-size: 2rem; color: #1976d2;" />
-                        <span class="fw-bold fs-4">Warehouse Management System</span>
-                    </div>
-                    <RadzenProfileMenu Avatar="user_circle" Style="width: 200px;" Click="@OnProfileMenuClick">
-                        <RadzenProfileMenuItem Text="Profile" Icon="person" Value="profile" />
-                        <RadzenProfileMenuItem Text="Settings" Icon="settings" Value="settings" />
-                        <RadzenProfileMenuItem Text="Logout" Icon="logout" Value="logout" IconColor="red" />
-                    </RadzenProfileMenu>
-                </div>
-            </RadzenHeader>
-            <RadzenBody>
-                <RadzenSidebar>
-                    <NavMenu />
-                </RadzenSidebar>
-                <div class="main-content p-4">
-                    @Body
-                </div>
-            </RadzenBody>
-            <RadzenFooter>
-                <div class="text-center text-muted small py-2">
-                    &copy; 2025 Warehouse Management System One. All rights reserved.
-                </div>
-            </RadzenFooter>
-        </Authorized>
-        <NotAuthorized>
-            <div class="d-flex align-items-center justify-content-center min-vh-100">
-                <div class="text-center p-4">
-                    <RadzenIcon Icon="lock" Size="3rem" Style="color: #667eea;" />
-                    <h3 class="mt-3">Authentication Required</h3>
-                    <p class="text-muted">Please sign in to access the application.</p>
-                    <RadzenButton Text="Go to Login" Icon="login" Click="@NavigateToLogin" Style="margin-top: 1rem;" />
-                </div>
+    <RadzenHeader>
+        <div class="d-flex align-items-center justify-content-between p-3">
+            <div class="d-flex align-items-center gap-3">
+                <RadzenIcon Icon="warehouse" Style="font-size: 2rem; color: #1976d2;" />
+                <span class="fw-bold fs-4">Warehouse Management System</span>
             </div>
-        </NotAuthorized>
-    </AuthorizeView>
+            <RadzenProfileMenu Avatar="user_circle" Style="width: 200px;" Click="@OnProfileMenuClick">
+                <RadzenProfileMenuItem Text="Profile" Icon="person" Value="profile" />
+                <RadzenProfileMenuItem Text="Settings" Icon="settings" Value="settings" />
+                <RadzenProfileMenuItem Text="Logout" Icon="logout" Value="logout" IconColor="red" />
+            </RadzenProfileMenu>
+        </div>
+    </RadzenHeader>
+    <RadzenBody>
+        <RadzenSidebar>
+            <NavMenu />
+        </RadzenSidebar>
+        <div class="main-content p-4">
+            @Body
+        </div>
+    </RadzenBody>
+    <RadzenFooter>
+        <div class="text-center text-muted small py-2">
+            &copy; 2025 Warehouse Management System One. All rights reserved.
+        </div>
+    </RadzenFooter>
 </RadzenLayout>
 
 <div id="blazor-error-ui" data-nosnippet>
@@ -69,10 +55,5 @@
         {
             NavigationManager.NavigateTo("/settings");
         }
-    }
-
-    void NavigateToLogin()
-    {
-        NavigationManager.NavigateTo("/login");
     }
 }
